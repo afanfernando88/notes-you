@@ -73,6 +73,7 @@ fun JournalScreen(
 
     var isPreview by rememberSaveable { mutableStateOf(false) }
     var showDiscardConfirm by remember { mutableStateOf(false) }
+    var pendingDeleteHabitId by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -216,7 +217,7 @@ fun JournalScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = { onDeleteHabit(habit.id) }) {
+                        IconButton(onClick = { pendingDeleteHabitId = habit.id }) {
                             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
                         }
                     }
@@ -264,6 +265,29 @@ fun JournalScreen(
             dismissButton = {
                 OutlinedButton(onClick = { showDiscardConfirm = false }) {
                     Text(stringResource(R.string.editor_keep_editing))
+                }
+            },
+        )
+    }
+
+    pendingDeleteHabitId?.let { habitId ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteHabitId = null },
+            title = { Text(stringResource(R.string.confirm_delete_habit_title)) },
+            text = { Text(stringResource(R.string.confirm_delete_habit_message)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingDeleteHabitId = null
+                        onDeleteHabit(habitId)
+                    },
+                ) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { pendingDeleteHabitId = null }) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )

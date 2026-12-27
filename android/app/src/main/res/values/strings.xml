@@ -66,6 +66,13 @@
     <string name="editor_discard_message">You have unsaved text. Are you sure you want to discard it?</string>
     <string name="editor_discard_confirm">Discard</string>
     <string name="editor_keep_editing">Keep Editing</string>
+    <string name="confirm_delete_forever_title">Delete note permanently?</string>
+    <string name="confirm_delete_forever_message">This note will be permanently removed and cannot be restored.</string>
+    <string name="confirm_empty_trash_title">Empty trash?</string>
+    <string name="confirm_empty_trash_message">All notes in the trash will be permanently deleted and cannot be restored.</string>
+    <string name="confirm_delete_habit_title">Delete habit?</string>
+    <string name="confirm_delete_habit_message">This habit and all of its streak history will be permanently deleted.</string>
+    <string name="action_delete_forever">Delete Forever</string>
 
     <!-- Tasks & Checklists -->
     <string name="tasks_tab_tasks">Tasks</string>

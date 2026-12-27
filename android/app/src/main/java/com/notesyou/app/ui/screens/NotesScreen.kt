@@ -71,6 +71,8 @@ fun NotesScreen(
     onEmptyTrash: () -> Unit,
 ) {
     var filter by remember { mutableStateOf(NotesFilter.ACTIVE) }
+    var pendingDeleteNoteId by remember { mutableStateOf<String?>(null) }
+    var showEmptyTrashConfirm by remember { mutableStateOf(false) }
 
     val displayedNotes = when (filter) {
         NotesFilter.ACTIVE -> state.activeNotes
@@ -104,7 +106,7 @@ fun NotesScreen(
             }
             Spacer(Modifier.weight(1f))
             if (filter == NotesFilter.TRASH && displayedNotes.isNotEmpty()) {
-                TextButton(onClick = onEmptyTrash) {
+                TextButton(onClick = { showEmptyTrashConfirm = true }) {
                     Text(stringResource(R.string.action_empty_trash))
                 }
             }
@@ -185,8 +187,8 @@ fun NotesScreen(
                                         IconButton(onClick = { onRestore(note.id) }) {
                                             Icon(Icons.Filled.Restore, contentDescription = stringResource(R.string.action_restore))
                                         }
-                                        IconButton(onClick = { onDeleteForever(note.id) }) {
-                                            Icon(Icons.Filled.DeleteForever, contentDescription = stringResource(R.string.action_delete))
+                                        IconButton(onClick = { pendingDeleteNoteId = note.id }) {
+                                            Icon(Icons.Filled.DeleteForever, contentDescription = stringResource(R.string.action_delete_forever))
                                         }
                                     }
                                 }
@@ -228,6 +230,52 @@ fun NotesScreen(
                     noteDraft.isPinned,
                 )
                 onDismissEditor()
+            },
+        )
+    }
+
+    pendingDeleteNoteId?.let { noteId ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteNoteId = null },
+            title = { Text(stringResource(R.string.confirm_delete_forever_title)) },
+            text = { Text(stringResource(R.string.confirm_delete_forever_message)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingDeleteNoteId = null
+                        onDeleteForever(noteId)
+                    },
+                ) {
+                    Text(stringResource(R.string.action_delete_forever))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { pendingDeleteNoteId = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+
+    if (showEmptyTrashConfirm) {
+        AlertDialog(
+            onDismissRequest = { showEmptyTrashConfirm = false },
+            title = { Text(stringResource(R.string.confirm_empty_trash_title)) },
+            text = { Text(stringResource(R.string.confirm_empty_trash_message)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showEmptyTrashConfirm = false
+                        onEmptyTrash()
+                    },
+                ) {
+                    Text(stringResource(R.string.action_empty_trash))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showEmptyTrashConfirm = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
     }
