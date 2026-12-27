@@ -1,5 +1,6 @@
 package com.notesyou.app.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
@@ -26,17 +29,20 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,11 +66,7 @@ private enum class NotesFilter { ACTIVE, ARCHIVED, TRASH }
 @Composable
 fun NotesScreen(
     state: MainUiState,
-    noteDraft: NoteDraft?,
-    onUpdateDraft: (title: String, body: String, tagsCsv: String) -> Unit,
-    onDismissEditor: () -> Unit,
     onOpenNote: (Note?) -> Unit,
-    onSaveNote: (id: String?, title: String, body: String, tagsCsv: String, isPinned: Boolean) -> Unit,
     onTogglePin: (String) -> Unit,
     onSetArchived: (String, Boolean) -> Unit,
     onTrash: (String) -> Unit,
@@ -143,6 +145,7 @@ fun NotesScreen(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .animateItem()
                             .clickable { onOpenNote(note) },
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
@@ -218,24 +221,6 @@ fun NotesScreen(
         }
     }
 
-    if (noteDraft != null) {
-        NoteEditorDialog(
-            draft = noteDraft,
-            onUpdateDraft = onUpdateDraft,
-            onDismiss = onDismissEditor,
-            onSave = {
-                onSaveNote(
-                    noteDraft.id,
-                    noteDraft.title,
-                    noteDraft.body,
-                    noteDraft.tagsCsv,
-                    noteDraft.isPinned,
-                )
-                onDismissEditor()
-            },
-        )
-    }
-
     pendingDeleteNoteId?.let { noteId ->
         AlertDialog(
             onDismissRequest = { pendingDeleteNoteId = null },
@@ -283,8 +268,9 @@ fun NotesScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NoteEditorDialog(
+fun NoteEditorScreen(
     draft: NoteDraft,
     onUpdateDraft: (title: String, body: String, tagsCsv: String) -> Unit,
     onDismiss: () -> Unit,
@@ -301,87 +287,99 @@ private fun NoteEditorDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = requestClose,
-        title = {
-            Row(
+    BackHandler(onBack = requestClose)
+
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = requestClose) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_cancel),
+                        )
+                    }
+                },
+                title = {
+                    Text(stringResource(if (draft.id == null) R.string.note_new else R.string.action_edit))
+                },
+                actions = {
+                    Button(
+                        onClick = onSave,
+                        modifier = Modifier.padding(end = 12.dp),
+                    ) {
+                        Text(stringResource(R.string.action_save))
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = !isPreview,
+                    onClick = { isPreview = false },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                ) { Text(stringResource(R.string.action_edit)) }
+                SegmentedButton(
+                    selected = isPreview,
+                    onClick = { isPreview = true },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                ) { Text(stringResource(R.string.action_preview)) }
+            }
+
+            OutlinedTextField(
+                value = draft.title,
+                onValueChange = { onUpdateDraft(it, draft.body, draft.tagsCsv) },
+                placeholder = { Text(stringResource(R.string.note_title_hint)) },
+                textStyle = MaterialTheme.typography.titleLarge,
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(if (draft.id == null) R.string.note_new else R.string.action_edit))
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !isPreview,
-                        onClick = { isPreview = false },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    ) { Text(stringResource(R.string.action_edit)) }
-                    SegmentedButton(
-                        selected = isPreview,
-                        onClick = { isPreview = true },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    ) { Text(stringResource(R.string.action_preview)) }
-                }
+            )
 
+            if (!isPreview) {
+                MarkdownFormattingToolbar(
+                    onInsert = { snippet ->
+                        val newBody = if (draft.body.isEmpty() || draft.body.endsWith("\n")) {
+                            "${draft.body}$snippet"
+                        } else {
+                            "${draft.body}\n$snippet"
+                        }
+                        onUpdateDraft(draft.title, newBody, draft.tagsCsv)
+                    },
+                )
                 OutlinedTextField(
-                    value = draft.title,
-                    onValueChange = { onUpdateDraft(it, draft.body, draft.tagsCsv) },
-                    placeholder = { Text(stringResource(R.string.note_title_hint)) },
-                    singleLine = true,
+                    value = draft.body,
+                    onValueChange = { onUpdateDraft(draft.title, it, draft.tagsCsv) },
+                    placeholder = { Text(stringResource(R.string.note_body_hint)) },
+                    minLines = 12,
                     modifier = Modifier.fillMaxWidth(),
                 )
+            } else {
+                MarkdownPreview(markdown = draft.body)
+            }
 
-                if (!isPreview) {
-                    MarkdownFormattingToolbar(
-                        onInsert = { snippet ->
-                            val newBody = if (draft.body.isEmpty() || draft.body.endsWith("\n")) {
-                                "${draft.body}$snippet"
-                            } else {
-                                "${draft.body}\n$snippet"
-                            }
-                            onUpdateDraft(draft.title, newBody, draft.tagsCsv)
-                        },
-                    )
-                    OutlinedTextField(
-                        value = draft.body,
-                        onValueChange = { onUpdateDraft(draft.title, it, draft.tagsCsv) },
-                        placeholder = { Text(stringResource(R.string.note_body_hint)) },
-                        minLines = 6,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    MarkdownPreview(markdown = draft.body)
-                }
+            OutlinedTextField(
+                value = draft.tagsCsv,
+                onValueChange = { onUpdateDraft(draft.title, draft.body, it) },
+                placeholder = { Text(stringResource(R.string.note_tags_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                OutlinedTextField(
-                    value = draft.tagsCsv,
-                    onValueChange = { onUpdateDraft(draft.title, draft.body, it) },
-                    placeholder = { Text(stringResource(R.string.note_tags_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = onSave) {
-                Text(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = requestClose) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
-    )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
 
     if (showDiscardConfirm) {
         AlertDialog(

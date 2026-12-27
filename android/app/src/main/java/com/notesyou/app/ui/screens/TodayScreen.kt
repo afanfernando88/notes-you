@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +57,7 @@ fun TodayScreen(
     onOpenJournalTab: () -> Unit,
     onOpenNote: (Note) -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     val summary = state.todaySummary
     val formattedDate = remember(state.todayDate, localeTag) {
         val locale = if (localeTag == "id") Locale("id", "ID") else Locale.ENGLISH
@@ -98,7 +101,9 @@ fun TodayScreen(
         if (state.searchQuery.isNotBlank()) {
             items(state.searchHits, key = { "${it.entityType}-${it.entityId}" }) { hit ->
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -150,8 +155,12 @@ fun TodayScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(state.habits, key = { it.id }) { habit ->
                             FilterChip(
+                                modifier = Modifier.animateItem(),
                                 selected = habit.completedToday,
-                                onClick = { onToggleHabit(habit.id) },
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onToggleHabit(habit.id)
+                                },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (habit.completedToday) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
@@ -194,7 +203,9 @@ fun TodayScreen(
             } else {
                 items(dueTasks, key = { it.id }) { task ->
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
@@ -205,7 +216,10 @@ fun TodayScreen(
                         ) {
                             Checkbox(
                                 checked = task.isCompleted,
-                                onCheckedChange = { onToggleTask(task, it) },
+                                onCheckedChange = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onToggleTask(task, it)
+                                },
                             )
                             Column(Modifier.weight(1f)) {
                                 Text(task.title, style = MaterialTheme.typography.titleMedium)

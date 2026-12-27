@@ -60,7 +60,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -177,6 +179,7 @@ fun TasksScreen(
                 ) {
                     items(filtered, key = { it.id }) { task ->
                         TaskCard(
+                            modifier = Modifier.animateItem(),
                             task = task,
                             onToggle = { onToggleTask(task, it) },
                             onEdit = { editingTask = task },
@@ -207,6 +210,7 @@ fun TasksScreen(
                 ) {
                     items(state.checklists, key = { it.id }) { list ->
                         ChecklistCard(
+                            modifier = Modifier.animateItem(),
                             list = list,
                             onAddItem = { onAddChecklistItem(list.id, it) },
                             onToggleItem = onToggleChecklistItem,
@@ -240,7 +244,9 @@ private fun TaskCard(
     onDelete: () -> Unit,
     onAddSubtask: (String) -> Unit,
     onToggleSubtask: (String, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val haptic = LocalHapticFeedback.current
     var newSubtask by remember { mutableStateOf("") }
     val priorityRes = when (task.priority) {
         TaskPriority.LOW -> R.string.priority_low
@@ -250,13 +256,19 @@ private fun TaskCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = task.isCompleted, onCheckedChange = onToggle)
+                Checkbox(
+                    checked = task.isCompleted,
+                    onCheckedChange = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggle(it)
+                    },
+                )
                 Column(
                     Modifier
                         .weight(1f)
@@ -315,7 +327,13 @@ private fun TaskCard(
                     modifier = Modifier.padding(start = 24.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = sub.isDone, onCheckedChange = { onToggleSubtask(sub.id, it) })
+                    Checkbox(
+                        checked = sub.isDone,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onToggleSubtask(sub.id, it)
+                        },
+                    )
                     Text(
                         sub.title,
                         style = MaterialTheme.typography.bodyMedium,
@@ -360,11 +378,13 @@ private fun ChecklistCard(
     onMoveItem: (Int, Int) -> Unit,
     onReset: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val haptic = LocalHapticFeedback.current
     var newItem by remember { mutableStateOf("") }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
@@ -381,7 +401,13 @@ private fun ChecklistCard(
 
             list.items.forEachIndexed { idx, item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = item.isChecked, onCheckedChange = { onToggleItem(item.id, it) })
+                    Checkbox(
+                        checked = item.isChecked,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onToggleItem(item.id, it)
+                        },
+                    )
                     Text(
                         item.text,
                         style = MaterialTheme.typography.bodyMedium,

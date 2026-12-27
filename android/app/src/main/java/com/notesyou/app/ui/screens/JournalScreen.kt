@@ -41,6 +41,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.notesyou.app.R
@@ -58,6 +60,7 @@ fun JournalScreen(
     onToggleHabit: (String) -> Unit,
     onDeleteHabit: (String) -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     val existingToday = remember(state.journalEntries, state.todayDate) {
         state.journalEntries.firstOrNull { it.entryDate == state.todayDate }
     }
@@ -182,7 +185,9 @@ fun JournalScreen(
         } else {
             items(state.habits, key = { it.id }) { habit ->
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem(),
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
@@ -192,7 +197,12 @@ fun JournalScreen(
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = { onToggleHabit(habit.id) }) {
+                        IconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onToggleHabit(habit.id)
+                            },
+                        ) {
                             Icon(
                                 imageVector = if (habit.completedToday) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                                 contentDescription = null,
@@ -232,7 +242,9 @@ fun JournalScreen(
 
         items(state.journalEntries, key = { it.id }) { entry ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateItem(),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             ) {
