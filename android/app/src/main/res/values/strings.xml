@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes You</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_notes">Notes</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_journal">Journal</string>
+
+    <!-- Common Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_unarchive">Unarchive</string>
+    <string name="action_pin">Pin</string>
+    <string name="action_unpin">Unpin</string>
+    <string name="action_add">Add</string>
+    <string name="action_done">Done</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_preview">Preview</string>
+    <string name="action_search">Search notes, tasks, journal…</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_close">Close</string>
+    <string name="action_empty_trash">Empty Trash</string>
+    <string name="action_export_md">Export Markdown</string>
+    <string name="action_reset">Reset List</string>
+
+    <!-- Quick Capture -->
+    <string name="quick_capture_title">Quick Capture</string>
+    <string name="quick_capture_note">Note</string>
+    <string name="quick_capture_task">Task</string>
+    <string name="quick_capture_checklist">Checklist</string>
+    <string name="quick_capture_habit">Habit</string>
+    <string name="quick_capture_hint">Write something quickly…</string>
+
+    <!-- Today Dashboard -->
+    <string name="today_greeting">Good day</string>
+    <string name="today_due_tasks">Due Today</string>
+    <string name="today_no_due_tasks">All clear for today!</string>
+    <string name="today_habits">Habits</string>
+    <string name="today_no_habits">Tap + to add your first habit.</string>
+    <string name="today_journal_card">Daily Reflection</string>
+    <string name="today_journal_empty">How are you feeling today? Tap to write.</string>
+    <string name="today_pinned_notes">Pinned Notes</string>
+    <string name="today_no_pinned">Pin important notes to keep them here.</string>
+    <string name="today_stats_notes">%1$d Notes</string>
+    <string name="today_stats_tasks">%1$d Open</string>
+    <string name="today_stats_habits">%1$d/%2$d Habits</string>
+    <string name="streak_days">%1$d d</string>
+
+    <!-- Notes -->
+    <string name="notes_filter_active">Active</string>
+    <string name="notes_filter_archived">Archived</string>
+    <string name="notes_filter_trash">Trash</string>
+    <string name="notes_empty">No notes here yet.</string>
+    <string name="note_title_hint">Title</string>
+    <string name="note_body_hint">Start writing in Markdown…</string>
+    <string name="note_tags_hint">Tags (comma separated)</string>
+    <string name="note_new">New Note</string>
+
+    <!-- Tasks & Checklists -->
+    <string name="tasks_tab_tasks">Tasks</string>
+    <string name="tasks_tab_lists">Lists</string>
+    <string name="tasks_filter_today">Today</string>
+    <string name="tasks_filter_upcoming">Upcoming</string>
+    <string name="tasks_filter_all">All</string>
+    <string name="tasks_filter_completed">Completed</string>
+    <string name="tasks_empty">No tasks match this filter.</string>
+    <string name="task_title_hint">Task title</string>
+    <string name="task_desc_hint">Details or notes</string>
+    <string name="task_due_hint">Due date (YYYY-MM-DD)</string>
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="priority_urgent">Urgent</string>
+    <string name="recurrence_none">None</string>
+    <string name="recurrence_daily">Daily</string>
+    <string name="recurrence_weekdays">Weekdays</string>
+    <string name="recurrence_weekly">Weekly</string>
+    <string name="recurrence_monthly">Monthly</string>
+    <string name="checklist_empty">No checklists yet. Create a daily or custom list.</string>
+    <string name="checklist_item_hint">Add item…</string>
+    <string name="checklist_new_title">Checklist title</string>
+    <string name="subtask_hint">Add subtask…</string>
+
+    <!-- Journal & Habits -->
+    <string name="journal_prompt_label">Reflection Prompt</string>
+    <string name="journal_prompt_default">What is one small win you are grateful for today?</string>
+    <string name="journal_body_hint">Write freely about your day…</string>
+    <string name="journal_mood_label">Mood</string>
+    <string name="journal_timeline">Timeline</string>
+    <string name="journal_habits_section">Habits &amp; Streaks</string>
+    <string name="habit_title_hint">Habit name</string>
+    <string name="habit_best_streak">Best: %1$d d</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_amoled">AMOLED Black</string>
+    <string name="settings_amoled_desc">Use pure #000000 surfaces in Dark Mode</string>
+    <string name="settings_dynamic_color">Dynamic Color (Monet)</string>
+    <string name="settings_dynamic_color_desc">Adapt accent colors from your wallpaper</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_id">Bahasa Indonesia</string>
+    <string name="settings_data">Local Backup</string>
+    <string name="settings_export_json">Export JSON Backup</string>
+    <string name="settings_import_json">Import JSON Backup</string>
+    <string name="settings_backup_exported">Backup exported successfully</string>
+    <string name="settings_backup_imported">Backup restored successfully</string>
+    <string name="settings_backup_error">Backup operation failed</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_desc">Notes You v0.1.0 • 100% Offline-First</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_reminders">Task Reminders</string>
+    <string name="notif_channel_reminders_desc">Local reminders for scheduled tasks and habits</string>
+    <string name="notif_action_done">Mark Done</string>
+    <string name="notif_action_snooze">Snooze 15m</string>
+</resources>

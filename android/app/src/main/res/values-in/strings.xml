@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes You</string>
+
+    <!-- Navigasi Bawah -->
+    <string name="nav_today">Hari Ini</string>
+    <string name="nav_notes">Catatan</string>
+    <string name="nav_tasks">Tugas</string>
+    <string name="nav_journal">Jurnal</string>
+
+    <!-- Aksi Umum -->
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_restore">Pulihkan</string>
+    <string name="action_archive">Arsipkan</string>
+    <string name="action_unarchive">Batal Arsip</string>
+    <string name="action_pin">Sematkan</string>
+    <string name="action_unpin">Lepas Sematan</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_preview">Pratinjau</string>
+    <string name="action_search">Cari catatan, tugas, jurnal…</string>
+    <string name="action_settings">Pengaturan</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_empty_trash">Kosongkan Sampah</string>
+    <string name="action_export_md">Ekspor Markdown</string>
+    <string name="action_reset">Reset Daftar</string>
+
+    <!-- Quick Capture -->
+    <string name="quick_capture_title">Catat Cepat</string>
+    <string name="quick_capture_note">Catatan</string>
+    <string name="quick_capture_task">Tugas</string>
+    <string name="quick_capture_checklist">Daftar</string>
+    <string name="quick_capture_habit">Kebiasaan</string>
+    <string name="quick_capture_hint">Tulis sesuatu dengan cepat…</string>
+
+    <!-- Dashboard Hari Ini -->
+    <string name="today_greeting">Halo</string>
+    <string name="today_due_tasks">Jatuh Tempo Hari Ini</string>
+    <string name="today_no_due_tasks">Semua beres untuk hari ini!</string>
+    <string name="today_habits">Kebiasaan</string>
+    <string name="today_no_habits">Ketuk + untuk menambah kebiasaan pertamamu.</string>
+    <string name="today_journal_card">Refleksi Harian</string>
+    <string name="today_journal_empty">Bagaimana perasaanmu hari ini? Ketuk untuk menulis.</string>
+    <string name="today_pinned_notes">Catatan Disematkan</string>
+    <string name="today_no_pinned">Sematkan catatan penting agar muncul di sini.</string>
+    <string name="today_stats_notes">%1$d Catatan</string>
+    <string name="today_stats_tasks">%1$d Aktif</string>
+    <string name="today_stats_habits">%1$d/%2$d Habit</string>
+    <string name="streak_days">%1$d hr</string>
+
+    <!-- Catatan -->
+    <string name="notes_filter_active">Aktif</string>
+    <string name="notes_filter_archived">Arsip</string>
+    <string name="notes_filter_trash">Sampah</string>
+    <string name="notes_empty">Belum ada catatan di sini.</string>
+    <string name="note_title_hint">Judul</string>
+    <string name="note_body_hint">Mulai menulis dengan Markdown…</string>
+    <string name="note_tags_hint">Tag (pisahkan dengan koma)</string>
+    <string name="note_new">Catatan Baru</string>
+
+    <!-- Tugas & Daftar -->
+    <string name="tasks_tab_tasks">Tugas</string>
+    <string name="tasks_tab_lists">Daftar</string>
+    <string name="tasks_filter_today">Hari Ini</string>
+    <string name="tasks_filter_upcoming">Mendatang</string>
+    <string name="tasks_filter_all">Semua</string>
+    <string name="tasks_filter_completed">Selesai</string>
+    <string name="tasks_empty">Tidak ada tugas pada filter ini.</string>
+    <string name="task_title_hint">Judul tugas</string>
+    <string name="task_desc_hint">Detail atau catatan</string>
+    <string name="task_due_hint">Tenggat (YYYY-MM-DD)</string>
+    <string name="priority_low">Rendah</string>
+    <string name="priority_medium">Sedang</string>
+    <string name="priority_high">Tinggi</string>
+    <string name="priority_urgent">Mendesak</string>
+    <string name="recurrence_none">Tidak ada</string>
+    <string name="recurrence_daily">Harian</string>
+    <string name="recurrence_weekdays">Hari Kerja</string>
+    <string name="recurrence_weekly">Mingguan</string>
+    <string name="recurrence_monthly">Bulanan</string>
+    <string name="checklist_empty">Belum ada daftar. Buat checklist harian atau custom.</string>
+    <string name="checklist_item_hint">Tambah item…</string>
+    <string name="checklist_new_title">Judul daftar</string>
+    <string name="subtask_hint">Tambah subtugas…</string>
+
+    <!-- Jurnal & Kebiasaan -->
+    <string name="journal_prompt_label">Prompt Refleksi</string>
+    <string name="journal_prompt_default">Apa satu hal kecil yang kamu syukuri hari ini?</string>
+    <string name="journal_body_hint">Tulis bebas tentang harimu…</string>
+    <string name="journal_mood_label">Suasana Hati</string>
+    <string name="journal_timeline">Linimasa</string>
+    <string name="journal_habits_section">Kebiasaan &amp; Streak</string>
+    <string name="habit_title_hint">Nama kebiasaan</string>
+    <string name="habit_best_streak">Terbaik: %1$d hr</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_appearance">Tampilan</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_amoled">AMOLED Hitam</string>
+    <string name="settings_amoled_desc">Gunakan latar hitam murni #000000 di Mode Gelap</string>
+    <string name="settings_dynamic_color">Warna Dinamis (Monet)</string>
+    <string name="settings_dynamic_color_desc">Ikuti palet warna dari wallpaper HP</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_id">Bahasa Indonesia</string>
+    <string name="settings_data">Cadangan Lokal</string>
+    <string name="settings_export_json">Ekspor Cadangan JSON</string>
+    <string name="settings_import_json">Impor Cadangan JSON</string>
+    <string name="settings_backup_exported">Cadangan berhasil diekspor</string>
+    <string name="settings_backup_imported">Cadangan berhasil dipulihkan</string>
+    <string name="settings_backup_error">Operasi cadangan gagal</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_about_desc">Notes You v0.1.0 • 100% Offline-First</string>
+
+    <!-- Notifikasi -->
+    <string name="notif_channel_reminders">Pengingat Tugas</string>
+    <string name="notif_channel_reminders_desc">Pengingat lokal untuk tugas dan kebiasaan terjadwal</string>
+    <string name="notif_action_done">Tandai Selesai</string>
+    <string name="notif_action_snooze">Tunda 15 mnt</string>
+</resources>

@@ -1,0 +1,23 @@
+# Rust
+/rust/target/
+**/*.rs.bk
+
+# Android / Gradle
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Generated native libs (built in CI / build script)
+/android/app/src/main/jniLibs/arm64-v8a/libnotes_you_core.so
+/android/app/src/main/java/uniffi/
