@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notesyou.app.R
 import com.notesyou.app.ui.MainUiState
+import com.notesyou.app.ui.NoteDraft
 import com.notesyou.app.ui.components.MarkdownFormattingToolbar
 import com.notesyou.app.ui.components.MarkdownPreview
 import uniffi.notes_you_core.Note
