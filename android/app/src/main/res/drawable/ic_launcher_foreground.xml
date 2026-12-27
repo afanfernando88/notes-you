@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rounded folded-corner note sheet centered inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,27h28l12,12v42c0,3.3 -2.7,6 -6,6H34c-3.3,0 -6,-2.7 -6,-6V33c0,-3.3 2.7,-6 6,-6z" />
+    <!-- Folded corner accent -->
+    <path
+        android:fillColor="#A5F2DF"
+        android:pathData="M62,27v8c0,2.2 1.8,4 4,4h8z" />
+    <!-- Note text lines -->
+    <path
+        android:fillColor="#1D6A5B"
+        android:pathData="M38,49h24c1.1,0 2,0.9 2,2s-0.9,2 -2,2H38c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2z" />
+    <path
+        android:fillColor="#1D6A5B"
+        android:fillAlpha="0.65"
+        android:pathData="M38,58h30c1.1,0 2,0.9 2,2s-0.9,2 -2,2H38c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2z" />
+    <!-- Subtle check accent at bottom representing tasks & habits -->
+    <path
+        android:strokeColor="#1D6A5B"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M39,71l5,5l11,-11" />
+</vector>
