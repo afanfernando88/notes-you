@@ -19,16 +19,13 @@ echo "==> Building notes-you-core for aarch64-linux-android ($MODE)"
 cd "$RUST_DIR"
 cargo ndk -t arm64-v8a -o "$ANDROID_MAIN/jniLibs" build -p notes-you-core "${CARGO_FLAGS[@]}"
 
-SO_PATH="$RUST_DIR/target/aarch64-linux-android/$TARGET_SUBDIR/libnotes_you_core.so"
-if [[ ! -f "$SO_PATH" ]]; then
-  SO_PATH="$JNILIBS_DIR/libnotes_you_core.so"
-fi
-
-echo "==> Generating UniFFI Kotlin bindings from $SO_PATH"
+echo "==> Generating UniFFI Kotlin bindings from unstripped host library"
+cargo build -p notes-you-core --lib
+HOST_SO="$RUST_DIR/target/debug/libnotes_you_core.so"
 rm -rf "$BINDINGS_DIR/uniffi"
 mkdir -p "$BINDINGS_DIR"
 cargo run --features cli -p notes-you-core --bin uniffi-bindgen -- \
-  generate --library "$SO_PATH" \
+  generate --library "$HOST_SO" \
   --language kotlin \
   --no-format \
   --out-dir "$BINDINGS_DIR"
