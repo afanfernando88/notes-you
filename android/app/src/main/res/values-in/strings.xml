@@ -60,6 +60,12 @@
     <string name="note_body_hint">Mulai menulis dengan Markdown…</string>
     <string name="note_tags_hint">Tag (pisahkan dengan koma)</string>
     <string name="note_new">Catatan Baru</string>
+    <string name="editor_unsaved_draft">Draf belum disimpan</string>
+    <string name="editor_discard_draft">Buang Draf</string>
+    <string name="editor_discard_title">Buang perubahan yang belum disimpan?</string>
+    <string name="editor_discard_message">Ada tulisan yang belum disimpan. Yakin ingin membuangnya?</string>
+    <string name="editor_discard_confirm">Buang</string>
+    <string name="editor_keep_editing">Lanjut Menulis</string>
 
     <!-- Tugas & Daftar -->
     <string name="tasks_tab_tasks">Tugas</string>

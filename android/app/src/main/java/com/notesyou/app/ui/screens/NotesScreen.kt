@@ -58,7 +58,8 @@ private enum class NotesFilter { ACTIVE, ARCHIVED, TRASH }
 @Composable
 fun NotesScreen(
     state: MainUiState,
-    editingNote: Note?,
+    noteDraft: NoteDraft?,
+    onUpdateDraft: (title: String, body: String, tagsCsv: String) -> Unit,
     onDismissEditor: () -> Unit,
     onOpenNote: (Note?) -> Unit,
     onSaveNote: (id: String?, title: String, body: String, tagsCsv: String, isPinned: Boolean) -> Unit,
@@ -213,12 +214,19 @@ fun NotesScreen(
         }
     }
 
-    if (editingNote != null) {
+    if (noteDraft != null) {
         NoteEditorDialog(
-            initial = editingNote,
+            draft = noteDraft,
+            onUpdateDraft = onUpdateDraft,
             onDismiss = onDismissEditor,
-            onSave = { title, body, tagsCsv, pinned ->
-                onSaveNote(editingNote.id.takeIf { it.isNotEmpty() }, title, body, tagsCsv, pinned)
+            onSave = {
+                onSaveNote(
+                    noteDraft.id,
+                    noteDraft.title,
+                    noteDraft.body,
+                    noteDraft.tagsCsv,
+                    noteDraft.isPinned,
+                )
                 onDismissEditor()
             },
         )
@@ -227,24 +235,31 @@ fun NotesScreen(
 
 @Composable
 private fun NoteEditorDialog(
-    initial: Note,
+    draft: NoteDraft,
+    onUpdateDraft: (title: String, body: String, tagsCsv: String) -> Unit,
     onDismiss: () -> Unit,
-    onSave: (title: String, body: String, tagsCsv: String, pinned: Boolean) -> Unit,
+    onSave: () -> Unit,
 ) {
-    var title by remember(initial) { mutableStateOf(initial.title) }
-    var body by remember(initial) { mutableStateOf(initial.body) }
-    var tags by remember(initial) { mutableStateOf(initial.tags.joinToString(", ")) }
-    var isPreview by remember { mutableStateOf(false) }
+    var isPreview by rememberSaveable { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+
+    val requestClose = {
+        if (draft.isDirty) {
+            showDiscardConfirm = true
+        } else {
+            onDismiss()
+        }
+    }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = requestClose,
         title = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(if (initial.id.isEmpty()) R.string.note_new else R.string.action_edit))
+                Text(stringResource(if (draft.id == null) R.string.note_new else R.string.action_edit))
             }
         },
         text = {
@@ -268,8 +283,8 @@ private fun NoteEditorDialog(
                 }
 
                 OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
+                    value = draft.title,
+                    onValueChange = { onUpdateDraft(it, draft.body, draft.tagsCsv) },
                     placeholder = { Text(stringResource(R.string.note_title_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -278,27 +293,28 @@ private fun NoteEditorDialog(
                 if (!isPreview) {
                     MarkdownFormattingToolbar(
                         onInsert = { snippet ->
-                            body = if (body.isEmpty() || body.endsWith("\n")) {
-                                "$body$snippet"
+                            val newBody = if (draft.body.isEmpty() || draft.body.endsWith("\n")) {
+                                "${draft.body}$snippet"
                             } else {
-                                "$body\n$snippet"
+                                "${draft.body}\n$snippet"
                             }
+                            onUpdateDraft(draft.title, newBody, draft.tagsCsv)
                         },
                     )
                     OutlinedTextField(
-                        value = body,
-                        onValueChange = { body = it },
+                        value = draft.body,
+                        onValueChange = { onUpdateDraft(draft.title, it, draft.tagsCsv) },
                         placeholder = { Text(stringResource(R.string.note_body_hint)) },
                         minLines = 6,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    MarkdownPreview(markdown = body)
+                    MarkdownPreview(markdown = draft.body)
                 }
 
                 OutlinedTextField(
-                    value = tags,
-                    onValueChange = { tags = it },
+                    value = draft.tagsCsv,
+                    onValueChange = { onUpdateDraft(draft.title, draft.body, it) },
                     placeholder = { Text(stringResource(R.string.note_tags_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -306,14 +322,37 @@ private fun NoteEditorDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(title, body, tags, initial.isPinned) }) {
+            Button(onClick = onSave) {
                 Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) {
+            OutlinedButton(onClick = requestClose) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
     )
+
+    if (showDiscardConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text(stringResource(R.string.editor_discard_title)) },
+            text = { Text(stringResource(R.string.editor_discard_message)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDiscardConfirm = false
+                        onDismiss()
+                    },
+                ) {
+                    Text(stringResource(R.string.editor_discard_confirm))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showDiscardConfirm = false }) {
+                    Text(stringResource(R.string.editor_keep_editing))
+                }
+            },
+        )
+    }
 }

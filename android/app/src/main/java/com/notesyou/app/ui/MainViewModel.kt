@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.notesyou.app.NotesYouApp
 import com.notesyou.app.data.AppPreferences
@@ -30,6 +31,26 @@ import uniffi.notes_you_core.TaskPriority
 import uniffi.notes_you_core.TodaySummary
 import java.time.LocalDate
 
+data class NoteDraft(
+    val id: String? = null,
+    val originalTitle: String = "",
+    val originalBody: String = "",
+    val originalTagsCsv: String = "",
+    val title: String = "",
+    val body: String = "",
+    val tagsCsv: String = "",
+    val isPinned: Boolean = false,
+) {
+    val isDirty: Boolean
+        get() = title != originalTitle || body != originalBody || tagsCsv != originalTagsCsv
+}
+
+data class JournalDraft(
+    val date: String,
+    val mood: Int,
+    val body: String,
+)
+
 data class MainUiState(
     val todayDate: String = LocalDate.now().toString(),
     val todaySummary: TodaySummary? = null,
@@ -43,9 +64,14 @@ data class MainUiState(
     val habits: List<Habit> = emptyList(),
     val searchQuery: String = "",
     val searchHits: List<SearchHit> = emptyList(),
+    val noteDraft: NoteDraft? = null,
+    val journalDraft: JournalDraft? = null,
 )
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel(
+    application: Application,
+    private val savedStateHandle: SavedStateHandle,
+) : AndroidViewModel(application) {
     private val app = application as NotesYouApp
     private val core = app.core
     private val prefsRepo = app.preferences
@@ -56,11 +82,106 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = AppPreferences(),
     )
 
-    private val _uiState = MutableStateFlow(MainUiState())
+    private val _uiState = MutableStateFlow(
+        MainUiState(
+            noteDraft = restoreNoteDraft(),
+            journalDraft = restoreJournalDraft(),
+        ),
+    )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     init {
         refreshAll()
+    }
+
+    private fun restoreNoteDraft(): NoteDraft? {
+        if (savedStateHandle.get<Boolean>("note_draft_open") != true) return null
+        return NoteDraft(
+            id = savedStateHandle.get<String>("note_draft_id"),
+            originalTitle = savedStateHandle.get<String>("note_draft_orig_title").orEmpty(),
+            originalBody = savedStateHandle.get<String>("note_draft_orig_body").orEmpty(),
+            originalTagsCsv = savedStateHandle.get<String>("note_draft_orig_tags").orEmpty(),
+            title = savedStateHandle.get<String>("note_draft_title").orEmpty(),
+            body = savedStateHandle.get<String>("note_draft_body").orEmpty(),
+            tagsCsv = savedStateHandle.get<String>("note_draft_tags").orEmpty(),
+            isPinned = savedStateHandle.get<Boolean>("note_draft_pinned") ?: false,
+        )
+    }
+
+    private fun restoreJournalDraft(): JournalDraft? {
+        val date = savedStateHandle.get<String>("journal_draft_date") ?: return null
+        val mood = savedStateHandle.get<Int>("journal_draft_mood") ?: 4
+        val body = savedStateHandle.get<String>("journal_draft_body").orEmpty()
+        return JournalDraft(date = date, mood = mood, body = body)
+    }
+
+    fun openNoteEditor(note: Note?) {
+        val tagsCsv = note?.tags?.joinToString(", ").orEmpty()
+        val draft = NoteDraft(
+            id = note?.id?.takeIf { it.isNotEmpty() },
+            originalTitle = note?.title.orEmpty(),
+            originalBody = note?.body.orEmpty(),
+            originalTagsCsv = tagsCsv,
+            title = note?.title.orEmpty(),
+            body = note?.body.orEmpty(),
+            tagsCsv = tagsCsv,
+            isPinned = note?.isPinned ?: false,
+        )
+        persistNoteDraft(draft)
+        _uiState.update { it.copy(noteDraft = draft) }
+    }
+
+    fun updateNoteDraft(title: String, body: String, tagsCsv: String) {
+        _uiState.update { state ->
+            val current = state.noteDraft ?: return@update state
+            val updated = current.copy(title = title, body = body, tagsCsv = tagsCsv)
+            persistNoteDraft(updated)
+            state.copy(noteDraft = updated)
+        }
+    }
+
+    fun closeNoteEditor() {
+        persistNoteDraft(null)
+        _uiState.update { it.copy(noteDraft = null) }
+    }
+
+    private fun persistNoteDraft(draft: NoteDraft?) {
+        if (draft == null) {
+            savedStateHandle["note_draft_open"] = false
+            savedStateHandle.remove<String>("note_draft_id")
+            savedStateHandle.remove<String>("note_draft_orig_title")
+            savedStateHandle.remove<String>("note_draft_orig_body")
+            savedStateHandle.remove<String>("note_draft_orig_tags")
+            savedStateHandle.remove<String>("note_draft_title")
+            savedStateHandle.remove<String>("note_draft_body")
+            savedStateHandle.remove<String>("note_draft_tags")
+            savedStateHandle.remove<Boolean>("note_draft_pinned")
+        } else {
+            savedStateHandle["note_draft_open"] = true
+            savedStateHandle["note_draft_id"] = draft.id
+            savedStateHandle["note_draft_orig_title"] = draft.originalTitle
+            savedStateHandle["note_draft_orig_body"] = draft.originalBody
+            savedStateHandle["note_draft_orig_tags"] = draft.originalTagsCsv
+            savedStateHandle["note_draft_title"] = draft.title
+            savedStateHandle["note_draft_body"] = draft.body
+            savedStateHandle["note_draft_tags"] = draft.tagsCsv
+            savedStateHandle["note_draft_pinned"] = draft.isPinned
+        }
+    }
+
+    fun updateJournalDraft(date: String, mood: Int, body: String) {
+        val draft = JournalDraft(date = date, mood = mood, body = body)
+        savedStateHandle["journal_draft_date"] = date
+        savedStateHandle["journal_draft_mood"] = mood
+        savedStateHandle["journal_draft_body"] = body
+        _uiState.update { it.copy(journalDraft = draft) }
+    }
+
+    fun clearJournalDraft() {
+        savedStateHandle.remove<String>("journal_draft_date")
+        savedStateHandle.remove<Int>("journal_draft_mood")
+        savedStateHandle.remove<String>("journal_draft_body")
+        _uiState.update { it.copy(journalDraft = null) }
     }
 
     fun refreshAll() {

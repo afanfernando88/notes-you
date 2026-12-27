@@ -60,6 +60,12 @@
     <string name="note_body_hint">Start writing in Markdown…</string>
     <string name="note_tags_hint">Tags (comma separated)</string>
     <string name="note_new">New Note</string>
+    <string name="editor_unsaved_draft">Unsaved draft</string>
+    <string name="editor_discard_draft">Discard Draft</string>
+    <string name="editor_discard_title">Discard unsaved changes?</string>
+    <string name="editor_discard_message">You have unsaved text. Are you sure you want to discard it?</string>
+    <string name="editor_discard_confirm">Discard</string>
+    <string name="editor_keep_editing">Keep Editing</string>
 
     <!-- Tasks & Checklists -->
     <string name="tasks_tab_tasks">Tasks</string>

@@ -27,7 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,7 +41,6 @@ import com.notesyou.app.ui.screens.SettingsDialog
 import com.notesyou.app.ui.screens.TasksScreen
 import com.notesyou.app.ui.screens.TodayScreen
 import com.notesyou.app.ui.theme.NotesYouTheme
-import uniffi.notes_you_core.Note
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,10 +58,9 @@ private fun NotesYouRoot(vm: MainViewModel = viewModel()) {
     val prefs by vm.preferences.collectAsState()
     val state by vm.uiState.collectAsState()
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var showQuickCapture by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
-    var editingNote by remember { mutableStateOf<Note?>(null) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showQuickCapture by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     val navItems = listOf(
         Triple(0, R.string.nav_today, Icons.Filled.Today),
@@ -121,29 +119,16 @@ private fun NotesYouRoot(vm: MainViewModel = viewModel()) {
                         onToggleHabit = vm::toggleHabitToday,
                         onOpenJournalTab = { selectedTab = 3 },
                         onOpenNote = { note ->
-                            editingNote = note
+                            vm.openNoteEditor(note)
                             selectedTab = 1
                         },
                     )
                     1 -> NotesScreen(
                         state = state,
-                        editingNote = editingNote,
-                        onDismissEditor = { editingNote = null },
-                        onOpenNote = { note ->
-                            editingNote = note ?: Note(
-                                id = "",
-                                title = "",
-                                body = "",
-                                folderId = null,
-                                colorHex = null,
-                                tags = emptyList(),
-                                isPinned = false,
-                                isArchived = false,
-                                isTrashed = false,
-                                createdAt = 0L,
-                                updatedAt = 0L,
-                            )
-                        },
+                        noteDraft = state.noteDraft,
+                        onUpdateDraft = vm::updateNoteDraft,
+                        onDismissEditor = vm::closeNoteEditor,
+                        onOpenNote = vm::openNoteEditor,
                         onSaveNote = vm::saveNote,
                         onTogglePin = vm::toggleNotePin,
                         onSetArchived = vm::setNoteArchived,
@@ -167,6 +152,8 @@ private fun NotesYouRoot(vm: MainViewModel = viewModel()) {
                     3 -> JournalScreen(
                         state = state,
                         onSaveJournal = vm::saveJournal,
+                        onUpdateJournalDraft = vm::updateJournalDraft,
+                        onClearJournalDraft = vm::clearJournalDraft,
                         onToggleHabit = vm::toggleHabitToday,
                         onDeleteHabit = vm::deleteHabit,
                     )
