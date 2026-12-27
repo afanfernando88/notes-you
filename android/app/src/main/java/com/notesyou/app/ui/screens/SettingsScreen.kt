@@ -46,11 +46,13 @@ fun SettingsDialog(
     onDynamicColorChange: (Boolean) -> Unit,
     onLanguageChange: (String) -> Unit,
     onExportJson: () -> String,
-    onImportJson: (String) -> Unit,
+    onImportJson: suspend (String) -> Result<Unit>,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var statusMessage by remember { mutableStateOf<String?>(null) }
+    var statusIsError by remember { mutableStateOf(false) }
+    var pendingImportJson by remember { mutableStateOf<String?>(null) }
 
     val exportedText = stringResource(R.string.settings_backup_exported)
     val importedText = stringResource(R.string.settings_backup_imported)
@@ -69,6 +71,7 @@ fun SettingsDialog(
                     } ?: error("OutputStream null")
                 }.isSuccess
             }
+            statusIsError = !ok
             statusMessage = if (ok) exportedText else errorText
         }
     }
@@ -78,15 +81,19 @@ fun SettingsDialog(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val readResult = withContext(Dispatchers.IO) {
                 runCatching {
-                    val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use {
                         it.readText()
                     } ?: error("InputStream null")
-                    onImportJson(json)
-                }.isSuccess
+                }
             }
-            statusMessage = if (ok) importedText else errorText
+            readResult
+                .onSuccess { json -> pendingImportJson = json }
+                .onFailure {
+                    statusIsError = true
+                    statusMessage = errorText
+                }
         }
     }
 
@@ -181,7 +188,11 @@ fun SettingsDialog(
                     }
                 }
                 statusMessage?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (statusIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    )
                 }
 
                 HorizontalDivider()
@@ -199,4 +210,31 @@ fun SettingsDialog(
             }
         },
     )
+
+    pendingImportJson?.let { json ->
+        AlertDialog(
+            onDismissRequest = { pendingImportJson = null },
+            title = { Text(stringResource(R.string.settings_import_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_import_confirm_message)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingImportJson = null
+                        scope.launch {
+                            val result = onImportJson(json)
+                            statusIsError = result.isFailure
+                            statusMessage = if (result.isSuccess) importedText else errorText
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_import_confirm_action))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { pendingImportJson = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
 }

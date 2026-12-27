@@ -115,6 +115,9 @@
     <string name="settings_backup_exported">Backup exported successfully</string>
     <string name="settings_backup_imported">Backup restored successfully</string>
     <string name="settings_backup_error">Backup operation failed</string>
+    <string name="settings_import_confirm_title">Overwrite existing data?</string>
+    <string name="settings_import_confirm_message">Importing this backup will replace all your current notes, tasks, checklists, journal entries, and habits. This action cannot be undone.</string>
+    <string name="settings_import_confirm_action">Import &amp; Overwrite</string>
     <string name="settings_about">About</string>
     <string name="settings_about_desc">Notes You v0.1.0 • 100% Offline-First</string>
 

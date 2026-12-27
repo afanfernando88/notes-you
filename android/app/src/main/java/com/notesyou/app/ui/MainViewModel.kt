@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import uniffi.notes_you_core.Checklist
 import uniffi.notes_you_core.Folder
 import uniffi.notes_you_core.Habit
@@ -230,7 +231,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Backup
     fun exportBackupJson(): String = core.exportBackupJson()
-    fun importBackupJson(json: String) = runAndRefresh { core.importBackupJson(json) }
+    suspend fun importBackupJson(json: String): Result<Unit> = withContext(Dispatchers.IO) {
+        val result = runCatching { core.importBackupJson(json) }
+        if (result.isSuccess) {
+            refreshAll()
+        }
+        result
+    }
 
     // Settings
     fun setThemeMode(mode: ThemeMode) {

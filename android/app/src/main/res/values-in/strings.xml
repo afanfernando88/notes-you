@@ -115,6 +115,9 @@
     <string name="settings_backup_exported">Cadangan berhasil diekspor</string>
     <string name="settings_backup_imported">Cadangan berhasil dipulihkan</string>
     <string name="settings_backup_error">Operasi cadangan gagal</string>
+    <string name="settings_import_confirm_title">Timpa data yang ada?</string>
+    <string name="settings_import_confirm_message">Mengimpor cadangan ini akan mengganti seluruh catatan, tugas, daftar, jurnal, dan kebiasaan yang ada saat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="settings_import_confirm_action">Impor &amp; Timpa</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_about_desc">Notes You v0.1.0 • 100% Offline-First</string>
 
