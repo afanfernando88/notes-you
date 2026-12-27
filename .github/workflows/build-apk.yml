@@ -13,7 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: "27.2.12479018"
-      ANDROID_NDK_HOME: "${{ env.ANDROID_HOME }}/ndk/27.2.12479018"
       APK_NAME: "notes-you-arm64-debug.apk"
 
     steps:
