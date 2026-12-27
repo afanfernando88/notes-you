@@ -279,8 +279,12 @@ class MainViewModel(
             val saved = runCatching {
                 core.upsertTask(id, title, description, priority, dueDate, reminderAt, recurrence)
             }.getOrNull()
-            if (saved != null && reminderAt != null) {
-                ReminderScheduler.schedule(app, saved.id, saved.title, reminderAt)
+            if (saved != null) {
+                if (reminderAt != null) {
+                    ReminderScheduler.schedule(app, saved.id, saved.title, reminderAt)
+                } else {
+                    ReminderScheduler.cancel(app, saved.id)
+                }
             }
             refreshAll()
         }

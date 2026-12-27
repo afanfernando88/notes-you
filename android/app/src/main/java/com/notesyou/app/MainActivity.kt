@@ -140,6 +140,7 @@ private fun NotesYouRoot(vm: MainViewModel = viewModel()) {
                     2 -> TasksScreen(
                         state = state,
                         onToggleTask = vm::toggleTaskCompleted,
+                        onSaveTask = vm::saveTask,
                         onDeleteTask = vm::deleteTask,
                         onAddSubtask = vm::addSubtask,
                         onToggleSubtask = vm::toggleSubtask,

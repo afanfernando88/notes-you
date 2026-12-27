@@ -78,6 +78,16 @@
     <string name="task_title_hint">Task title</string>
     <string name="task_desc_hint">Details or notes</string>
     <string name="task_due_hint">Due date (YYYY-MM-DD)</string>
+    <string name="task_edit_title">Edit Task</string>
+    <string name="task_due_label">Due Date</string>
+    <string name="task_due_none">No due date</string>
+    <string name="task_priority_label">Priority</string>
+    <string name="task_recurrence_label">Repeat</string>
+    <string name="task_reminder_label">Reminder</string>
+    <string name="task_reminder_none">No reminder</string>
+    <string name="task_reminder_set">Set Reminder</string>
+    <string name="task_clear">Clear</string>
+    <string name="task_notif_permission_denied">Notification permission denied. Reminders will not appear until allowed in Settings.</string>
     <string name="priority_low">Low</string>
     <string name="priority_medium">Medium</string>
     <string name="priority_high">High</string>

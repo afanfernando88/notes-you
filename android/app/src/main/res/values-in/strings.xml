@@ -78,6 +78,16 @@
     <string name="task_title_hint">Judul tugas</string>
     <string name="task_desc_hint">Detail atau catatan</string>
     <string name="task_due_hint">Tenggat (YYYY-MM-DD)</string>
+    <string name="task_edit_title">Edit Tugas</string>
+    <string name="task_due_label">Tanggal Jatuh Tempo</string>
+    <string name="task_due_none">Tanpa tenggat</string>
+    <string name="task_priority_label">Prioritas</string>
+    <string name="task_recurrence_label">Pengulangan</string>
+    <string name="task_reminder_label">Pengingat</string>
+    <string name="task_reminder_none">Tanpa pengingat</string>
+    <string name="task_reminder_set">Atur Pengingat</string>
+    <string name="task_clear">Hapus</string>
+    <string name="task_notif_permission_denied">Izin notifikasi ditolak. Pengingat tidak akan muncul sampai diizinkan di Pengaturan.</string>
     <string name="priority_low">Rendah</string>
     <string name="priority_medium">Sedang</string>
     <string name="priority_high">Tinggi</string>
