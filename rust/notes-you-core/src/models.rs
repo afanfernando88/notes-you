@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 pub enum TaskPriority {
     Low,
     Medium,
@@ -37,7 +37,7 @@ impl TaskPriority {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 pub enum RecurrenceRule {
     None,
     Daily,
@@ -68,7 +68,7 @@ impl RecurrenceRule {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct Folder {
     pub id: String,
     pub name: String,
@@ -76,7 +76,7 @@ pub struct Folder {
     pub created_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct Note {
     pub id: String,
     pub title: String,
@@ -91,7 +91,7 @@ pub struct Note {
     pub updated_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct Subtask {
     pub id: String,
     pub task_id: String,
@@ -100,7 +100,7 @@ pub struct Subtask {
     pub sort_order: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct Task {
     pub id: String,
     pub title: String,
@@ -118,7 +118,7 @@ pub struct Task {
     pub updated_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct ChecklistItem {
     pub id: String,
     pub list_id: String,
@@ -127,7 +127,7 @@ pub struct ChecklistItem {
     pub sort_order: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct Checklist {
     pub id: String,
     pub title: String,
@@ -137,7 +137,7 @@ pub struct Checklist {
     pub updated_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct JournalEntry {
     pub id: String,
     /// ISO date string YYYY-MM-DD (unique per day)
@@ -150,7 +150,7 @@ pub struct JournalEntry {
     pub updated_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct Habit {
     pub id: String,
     pub title: String,
@@ -162,21 +162,21 @@ pub struct Habit {
     pub created_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct HabitLog {
     pub habit_id: String,
     /// ISO date string YYYY-MM-DD
     pub log_date: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 pub enum SearchEntityType {
     Note,
     Task,
     Journal,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct SearchHit {
     pub entity_type: SearchEntityType,
     pub entity_id: String,
@@ -184,7 +184,7 @@ pub struct SearchHit {
     pub snippet: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct TodaySummary {
     pub date: String,
     pub due_tasks: Vec<Task>,
@@ -196,7 +196,7 @@ pub struct TodaySummary {
     pub completed_today_habits: i32,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 pub enum MarkdownBlockKind {
     Heading1,
     Heading2,
@@ -209,7 +209,7 @@ pub enum MarkdownBlockKind {
     Divider,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
 pub struct MarkdownBlock {
     pub kind: MarkdownBlockKind,
     pub text: String,

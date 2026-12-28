@@ -1,6 +1,7 @@
 use crate::models::{MarkdownBlock, MarkdownBlockKind};
 
-/// Parses a Markdown document into structured blocks for fast native Rust preview rendering.
+/// Parses a Markdown document into structured blocks for fast native Compose preview rendering.
+#[uniffi::export]
 pub fn parse_markdown_blocks(input: String) -> Vec<MarkdownBlock> {
     let mut blocks = Vec::new();
     let mut in_code_block = false;

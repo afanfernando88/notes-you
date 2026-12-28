@@ -10,3 +10,5 @@ pub use error::{CoreError, CoreResult};
 pub use markdown::parse_markdown_blocks;
 pub use models::*;
 pub use service::NotesYouCore;
+
+uniffi::setup_scaffolding!();

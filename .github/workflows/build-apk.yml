@@ -1,4 +1,4 @@
-name: Build APK (Full Rust Native ARM64)
+name: Build APK (ARM64 Release)
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: "27.2.12479018"
-      APK_NAME: "notes-you-arm64-debug.apk"
+      APK_NAME: "notes-you-arm64-release.apk"
 
     steps:
       - name: Checkout repository
@@ -49,44 +49,79 @@ jobs:
         with:
           tool: cargo-ndk
 
-      - name: Verify Rust workspace (fmt, clippy, test)
+      - name: Verify Rust core (fmt, clippy, test)
         working-directory: rust
         run: |
           cargo fmt --check
-          cargo clippy -p notes-you-core --all-targets -- -D warnings
-          cargo test -p notes-you-core
+          cargo clippy --all-targets -- -D warnings
+          cargo test
 
-      - name: Build pure Rust ARM64 native library
+      - name: Build Rust ARM64 release library & generate UniFFI Kotlin bindings
         run: |
-          chmod +x scripts/build-rust-android.sh scripts/build-apk.sh
+          chmod +x scripts/build-rust-android.sh
           ./scripts/build-rust-android.sh release
 
-      - name: Package & sign NativeActivity APK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Decode release keystore from GitHub Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          ./scripts/build-apk.sh "$APK_NAME"
-          cp "dist/$APK_NAME" "$APK_NAME"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing signing secrets. Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in GitHub repository secrets."
+            exit 1
+          fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/notes-you-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_PATH"
+          echo "KEYSTORE_FILE=${KEYSTORE_PATH}" >> "$GITHUB_ENV"
+
+      - name: Build Android Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle -p android testDebugUnitTest assembleRelease --no-daemon
+
+      - name: Verify & rename signed APK
+        run: |
+          SOURCE_APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$SOURCE_APK"
+          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --print-certs "$SOURCE_APK"
+          cp "$SOURCE_APK" "$APK_NAME"
           ls -lh "$APK_NAME"
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: |
+          rm -f "${RUNNER_TEMP}/notes-you-release.jks"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: notes-you-arm64-debug
-          path: notes-you-arm64-debug.apk
+          name: notes-you-arm64-release
+          path: notes-you-arm64-release.apk
           retention-days: 30
 
-      - name: Publish rolling Pre-Release (latest-debug)
+      - name: Publish rolling Pre-Release (latest-release)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="latest-debug"
+          TAG="latest-release"
           APK_SIZE=$(du -h "$APK_NAME" | cut -f1)
-          NOTES="Automated full Rust native ARM64 build from commit \`${GITHUB_SHA::7}\`.\n\n- File: \`${APK_NAME}\` (${APK_SIZE})\n- ABI: \`arm64-v8a\`\n- Engine: 100% Pure Rust (\`egui\` + \`eframe\` + \`glow\` + \`SQLite FTS5\`)\n- Zero Kotlin/Compose/UniFFI/JNA\n- Compiled in \`--release\` mode"
+          NOTES="Automated signed ARM64 release build from commit \`${GITHUB_SHA::7}\`.\n\n- File: \`${APK_NAME}\` (${APK_SIZE})\n- ABI: \`arm64-v8a\`\n- Signed with release keystore from GitHub Secrets\n- Rust core compiled in \`--release\` mode"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_NAME" --clobber
-            gh release edit "$TAG" --title "Notes You — Latest Rust Native Build" --notes "$(printf '%b' "$NOTES")" --prerelease
+            gh release edit "$TAG" --title "Notes You — Latest Release Build" --notes "$(printf '%b' "$NOTES")" --prerelease
           else
             gh release create "$TAG" "$APK_NAME" \
-              --title "Notes You — Latest Rust Native Build" \
+              --title "Notes You — Latest Release Build" \
               --notes "$(printf '%b' "$NOTES")" \
               --prerelease \
               --target "$GITHUB_SHA"
