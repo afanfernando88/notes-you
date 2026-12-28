@@ -26,14 +26,11 @@ fn today_iso() -> String {
     Utc::now().date_naive().format("%Y-%m-%d").to_string()
 }
 
-#[derive(uniffi::Object)]
 pub struct NotesYouCore {
     conn: Mutex<Connection>,
 }
 
-#[uniffi::export]
 impl NotesYouCore {
-    #[uniffi::constructor]
     pub fn open(db_path: String) -> CoreResult<Self> {
         let conn = if db_path == ":memory:" {
             Connection::open_in_memory()?

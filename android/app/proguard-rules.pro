@@ -1,5 +1,0 @@
-# Keep UniFFI / JNA classes
--keep class com.sun.jna.** { *; }
--keepclassmembers class * extends com.sun.jna.** { *; }
--keep class uniffi.** { *; }
--dontwarn java.awt.**

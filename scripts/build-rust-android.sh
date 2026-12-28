@@ -5,30 +5,17 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUST_DIR="$ROOT_DIR/rust"
 ANDROID_MAIN="$ROOT_DIR/android/app/src/main"
 JNILIBS_DIR="$ANDROID_MAIN/jniLibs/arm64-v8a"
-BINDINGS_DIR="$ANDROID_MAIN/java"
 
 MODE="${1:-release}"
 CARGO_FLAGS=()
-TARGET_SUBDIR="debug"
 if [[ "$MODE" == "release" ]]; then
   CARGO_FLAGS+=("--release")
-  TARGET_SUBDIR="release"
 fi
 
-echo "==> Building notes-you-core for aarch64-linux-android ($MODE)"
+echo "==> Building notes-you-app (pure Rust native) for aarch64-linux-android ($MODE)"
 cd "$RUST_DIR"
-cargo ndk -t arm64-v8a -o "$ANDROID_MAIN/jniLibs" build -p notes-you-core "${CARGO_FLAGS[@]}"
+rm -rf "$JNILIBS_DIR"
+cargo ndk -t arm64-v8a -o "$ANDROID_MAIN/jniLibs" build -p notes-you-app --lib "${CARGO_FLAGS[@]}"
 
-echo "==> Generating UniFFI Kotlin bindings from unstripped host library"
-cargo build -p notes-you-core --lib
-HOST_SO="$RUST_DIR/target/debug/libnotes_you_core.so"
-rm -rf "$BINDINGS_DIR/uniffi"
-mkdir -p "$BINDINGS_DIR"
-cargo run --features cli -p notes-you-core --bin uniffi-bindgen -- \
-  generate --library "$HOST_SO" \
-  --language kotlin \
-  --no-format \
-  --out-dir "$BINDINGS_DIR"
-
-echo "==> Done! Native lib & Kotlin bindings synced."
-ls -lh "$JNILIBS_DIR/libnotes_you_core.so"
+echo "==> Done! Pure Rust ARM64 native library built."
+ls -lh "$JNILIBS_DIR/libnotes_you_app.so"

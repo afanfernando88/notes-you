@@ -18,6 +18,8 @@
 *.iml
 .vscode/
 
-# Generated native libs (built in CI / build script)
+# Generated native libs & APK outputs (built in CI / build script)
+/dist/
 /android/app/src/main/jniLibs/arm64-v8a/libnotes_you_core.so
+/android/app/src/main/jniLibs/arm64-v8a/libnotes_you_app.so
 /android/app/src/main/java/uniffi/

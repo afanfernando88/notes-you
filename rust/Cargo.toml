@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["notes-you-core"]
+members = ["notes-you-core", "notes-you-app"]
 
 [workspace.package]
 version = "0.1.0"

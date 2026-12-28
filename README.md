@@ -1,48 +1,36 @@
 # Notes You
 
-Offline-first, local-first Android personal productivity & life companion combining **Notes**, **To-Do Lists**, **Journaling**, **Task Management**, and **Habit Tracking** in a single fast Material 3 Expressive app.
+Offline-first, local-first **100% Pure Rust Native** Android personal productivity & life companion combining **Notes**, **Checklists**, **Journaling**, **Task Management**, and **Habit Tracking**.
 
-## Tech Stack
-- **Core Engine (Rust):** `notes-you-core` via UniFFI (`0.33`) + `cargo-ndk` (`arm64-v8a`)
-  - SQLite + FTS5 full-text search (`rusqlite` bundled)
-  - Markdown block parser
-  - Recurrence & habit streak engine
-  - JSON backup snapshot & Markdown export (with encryption-ready `PayloadCodec` trait)
-- **Android UI (Kotlin + Jetpack Compose):**
-  - Material 3 Expressive (`MaterialExpressiveTheme`, `MotionScheme.expressive()`)
-  - Monet Dynamic Color + Sage/Teal fallback (`#1D6A5B`)
-  - Light, Dark, and **AMOLED Black** themes
-  - Default **English (`en`)** with in-app switch to **Bahasa Indonesia (`id`)**
-  - Local reminders via `AlarmManager` (exact optional) + `WorkManager` fallback + boot reschedule
-  - Edge-to-edge & predictive back ready for Android 16 (`targetSdk 36`, `minSdk 26`)
+## Architecture
+- **100% Pure Rust (`rust/`):**
+  - `notes-you-core` — SQLite + FTS5 full-text search (`rusqlite` bundled), Markdown block parser, recurrence & habit streak engine, JSON backup snapshot & Markdown export (`PayloadCodec` boundary).
+  - `notes-you-app` — Full native Android UI built with `egui` + `eframe` (`glow` OpenGL ES renderer) running directly on `android.app.NativeActivity` (`libnotes_you_app.so`).
+  - Zero Kotlin, zero Jetpack Compose, zero UniFFI, zero JNA.
+- **Android Shell (`android/`):**
+  - Thin `NativeActivity` packaging shell (`hasCode="false"`, `minSdk 26`, `targetSdk 36`, `arm64-v8a`).
+  - Strictly offline-first: no `INTERNET` permission.
+  - Adaptive & monochrome launcher icons preserved.
+- **Features:**
+  - Today Dashboard (stats, due tasks, habits, daily reflection, pinned notes)
+  - Notes (Active / Archived / Trash, full-screen Markdown editor & preview, tags, pin/archive/trash/restore/delete forever, Markdown export)
+  - Tasks & Checklists (Today / Upcoming / All / Completed filters, priority, recurrence, subtasks, task editor, checklists with reset)
+  - Journal & Habits (mood 1–5, reflection prompt, timeline, daily habits & streak tracking)
+  - Global FTS5 Search modal
+  - Quick Capture modal (Note / Task / Checklist / Habit)
+  - Appearance: Light, Dark, and **AMOLED Black** (`#000000`) with Sage/Teal `#1D6A5B` accent
+  - Language: **English (`en`)** and **Bahasa Indonesia (`id`)** live in-app switch
+  - Local JSON Backup Export / Import with overwrite confirmation
 
-## Documentation
-- [Glossary](docs/GLOSSARY.md)
-- [PRD](docs/PRD.md)
-- [ADR](docs/ADR.md)
-- [AGENTS.md](AGENTS.md)
-
-## Download APK
-Every push to `main` (or manual `workflow_dispatch`) builds `notes-you-arm64-debug.apk` (Rust core compiled in `--release` mode, APK debug-signed for easy install) and publishes it to the rolling Pre-Release tag **`latest-debug`**.
-
-## Release Signing (Optional Future Setup)
-To build a production `assembleRelease` APK later, add these repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
-- `KEYSTORE_BASE64` — Base64-encoded `.jks` keystore file
-- `KEYSTORE_PASSWORD` — Keystore password
-- `KEY_ALIAS` — Signing key alias
-- `KEY_PASSWORD` — Signing key password
-
-## Local Verification Commands
+## Build & Verify
 ```bash
-# Rust core
+# Run Rust core checks
 cd rust
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy -p notes-you-core --all-targets -- -D warnings
+cargo test -p notes-you-core
 
-# Build ARM64 .so & regenerate UniFFI Kotlin bindings (requires Android NDK & cargo-ndk)
+# Build ARM64 native library & package APK
 ./scripts/build-rust-android.sh release
-
-# Android build
-gradle -p android testDebugUnitTest assembleDebug
+./scripts/build-apk.sh notes-you-arm64-debug.apk
 ```
